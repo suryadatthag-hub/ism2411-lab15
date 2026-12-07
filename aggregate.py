@@ -108,3 +108,17 @@ print("North has the highest average order value at $454.00.")
 # Exercise 7
 
 # Self Assessment
+# 1. I believe that having more exact titles and dollar values on top of each
+# bar on the graphs would allow one to more quickly determine the results.
+#
+# 2. South produced 28.61% higher than the mean for all four areas with
+# $605,454.95. December produced 26.48% higher than the mean for all months
+# with $199,684.11. There are also differences between the mean and median for
+# the value of an order. The mean is $409.32 and the median is $144.99. This
+# means that some large order values caused the mean to be higher than the
+# median.
+#
+# 3. To me, grouping data has been the most challenging. I would like to gain
+# experience on deciding what to group by and interpreting the group by. In my
+# capstone I would like to look at the sums of grouped data before creating
+# the graphs.
