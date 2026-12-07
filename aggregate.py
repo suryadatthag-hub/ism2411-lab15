@@ -5,6 +5,7 @@ import seaborn as sns
 df = pd.read_csv("data/clean_sales.csv")
 df["order_date"] = pd.to_datetime(df["order_date"])
 df["month"] = df["order_date"].dt.month
+df["revenue"] = df["unit_price"] * df["quantity_sold"]
 
 # Exercise 1
 by_region = df.groupby("region")["revenue"].sum().reset_index()
@@ -18,16 +19,12 @@ plt.ylabel("Revenue ($)")
 plt.tight_layout()
 plt.savefig("charts/q1_revenue_by_region.png", dpi=150)
 plt.show()
-plt.close()
 
 print("Top region:", by_region.iloc[0]["region"],
       f"${by_region.iloc[0]['revenue']:,.2f}")
 
 # Exercise 2
 monthly = df.groupby("month")["revenue"].sum().reset_index()
-average_month = monthly["revenue"].mean()
-peak = monthly.loc[monthly["revenue"].idxmax()]
-above_average = (peak["revenue"] / average_month - 1) * 100
 
 plt.figure(figsize=(10, 5))
 plt.plot(monthly["month"], monthly["revenue"], marker="o",
@@ -39,9 +36,9 @@ plt.xticks(range(1, 13))
 plt.tight_layout()
 plt.savefig("charts/q2_monthly_trend.png", dpi=150)
 plt.show()
-plt.close()
 
-print(f"December revenue was ${peak['revenue']:,.2f}, "
+above_average = (monthly["revenue"].max() / monthly["revenue"].mean() - 1) * 100
+print(f"December revenue was ${monthly['revenue'].max():,.2f}, "
       f"which was {above_average:.2f}% above the monthly average.")
 
 # Exercise 3
@@ -54,7 +51,6 @@ plt.ylabel("Number of Orders")
 plt.tight_layout()
 plt.savefig("charts/q3_order_distribution.png", dpi=150)
 plt.show()
-plt.close()
 
 print(f"Median order: ${df['revenue'].median():,.2f}")
 print(f"Mean order: ${df['revenue'].mean():,.2f}")
@@ -73,10 +69,8 @@ plt.ylabel("Product Category")
 plt.tight_layout()
 plt.savefig("charts/q4_custom.png", dpi=150)
 plt.show()
-plt.close()
 
 print("A horizontal bar chart compares category totals and makes long names readable.")
-print("Electronics generated $622,376.87, or 32.39% of total revenue.")
 
 # Exercise 5
 plt.figure(figsize=(8, 5))
@@ -87,20 +81,12 @@ plt.ylabel("Number of Orders")
 plt.tight_layout()
 plt.savefig("charts/q3_order_distribution.png", dpi=150)
 plt.show()
-plt.close()
 
 print("The Seaborn histogram adds a smooth curve that the Matplotlib histogram did not have.")
 
 # Exercise 6
-region_summary = df.groupby("region").agg(
-    {"revenue": "sum", "order_id": "count"}
-).reset_index()
-region_summary = region_summary.rename(
-    columns={"revenue": "total_revenue", "order_id": "order_count"}
-)
-region_summary["average_order_value"] = (
-    region_summary["total_revenue"] / region_summary["order_count"]
-)
+region_summary = df.groupby("region").agg({"revenue": "sum", "order_id": "count"}).reset_index()
+region_summary["average_order_value"] = region_summary["revenue"] / region_summary["order_id"]
 print(region_summary.round(2))
 print("South has the most orders with 1,465.")
 print("North has the highest average order value at $454.00.")
