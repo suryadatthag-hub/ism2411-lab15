@@ -2,8 +2,10 @@ from pathlib import Path
 
 import pandas as pd
 import matplotlib.pyplot as plt
+import seaborn as sns
 from matplotlib.ticker import StrMethodFormatter
 
+sns.set_theme(style="whitegrid")
 folder = Path(__file__).resolve().parent
 charts = folder / "charts"
 charts.mkdir(exist_ok=True)
@@ -20,9 +22,12 @@ df = pd.read_csv(folder / "data/clean_sales.csv", parse_dates=["order_date"])
 region_revenue = df.groupby("region")["revenue"].sum().reset_index()
 region_revenue = region_revenue.sort_values("revenue", ascending=False)
 plt.figure(figsize=(9, 6))
-bars = plt.bar(region_revenue["region"], region_revenue["revenue"],
-               color=["#16847e", "#8eb5c9", "#8eb5c9", "#8eb5c9"])
-plt.bar_label(bars, labels=[f"${value:,.2f}" for value in region_revenue["revenue"]],
+# Seaborn replaces the original Matplotlib bar chart here.
+# The whitegrid theme adds light grid lines that make values easier to compare.
+ax = sns.barplot(data=region_revenue, x="region", y="revenue",
+                 color="#16847e", errorbar=None)
+ax.grid(axis="x", visible=False)
+plt.bar_label(ax.containers[0], labels=[f"${value:,.2f}" for value in region_revenue["revenue"]],
               padding=5, fontsize=10)
 plt.title("South leads regional revenue in 2025", fontsize=15, pad=15)
 plt.xlabel("Region")
@@ -112,3 +117,41 @@ plt.figtext(0.5, 0.02, "2025 | Electronics accounts for 32.39% of total revenue.
 plt.tight_layout(rect=[0, 0.04, 1, 1])
 plt.savefig(charts / "q4_custom.png", dpi=150)
 plt.close()
+
+# --------------------------------------------------
+# Multiple aggregations
+# Which region has the most orders and highest average order value?
+# --------------------------------------------------
+region_summary = df.groupby("region").agg(
+    total_revenue=("revenue", "sum"),
+    order_count=("order_id", "count")
+)
+region_summary["average_order_value"] = (
+    region_summary["total_revenue"] / region_summary["order_count"]
+)
+print("\nRevenue, order count, and average order value by region:")
+print(region_summary.round(2))
+# South has the most orders with 1,465.
+# North has the highest average order value at $454.00.
+
+# --------------------------------------------------
+# Self Assessment
+# --------------------------------------------------
+# 1. The titles and labels make the main finding clear: South leads the
+#    regions, December is the peak month, large orders raise the mean,
+#    and Electronics leads the product categories. The sorted bars and
+#    dollar labels make comparisons easier. The histogram's mean and
+#    median lines are close, so the legend shows their exact values.
+#
+# 2. South generated $605,454.95 in revenue, which is 28.61% above the
+#    average of $470,758.98 across the four known regions.
+#    December generated $199,684.11 in revenue, which is 26.48% above
+#    the 12-month average of $157,883.43 for orders with valid dates.
+#    Across all 4,695 orders, the mean revenue was $409.32 and the
+#    median was $144.99. The mean was 182.31% above the median because
+#    a few large orders pulled it upward.
+#
+# 3. Grouping the data felt the most difficult. I need more practice
+#    choosing the grouping column and understanding the summary that
+#    groupby returns. For the capstone, I want to check the grouped
+#    totals before making each chart or explaining the results.
